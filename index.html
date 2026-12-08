@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mulatu Detector</title>
+<style>
+  :root {
+    --bg: #0f1d2e;
+    --panel: #172a41;
+    --line: #2a4260;
+    --text: #eaf1f8;
+    --muted: #9db0c5;
+    --accent: #3fb6a8;
+    --safe: #2fb36d;
+    --warn: #e5a82b;
+    --danger: #e5484d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.9rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  label { display: block; font-weight: 600; margin-bottom: 8px; }
+  textarea {
+    width: 100%;
+    min-height: 160px;
+    padding: 14px;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font: inherit;
+    resize: vertical;
+  }
+  .row { display: flex; gap: 10px; margin-top: 12px; }
+  button {
+    font: inherit;
+    font-weight: 600;
+    padding: 12px 20px;
+    border-radius: 10px;
+    border: 0;
+    cursor: pointer;
+  }
+  #checkBtn { background: var(--accent); color: #06231f; flex: 1; }
+  #clearBtn { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+  #result { margin-top: 24px; }
+  .card {
+    border-radius: 12px;
+    padding: 18px;
+    background: var(--panel);
+    border-left: 8px solid var(--line);
+  }
+  .card.safe { border-left-color: var(--safe); }
+  .card.warn { border-left-color: var(--warn); }
+  .card.danger { border-left-color: var(--danger); }
+  .level { font-size: 1.4rem; font-weight: 700; margin: 0 0 8px; }
+  .safe .level { color: var(--safe); }
+  .warn .level { color: var(--warn); }
+  .danger .level { color: var(--danger); }
+  .card h2 { font-size: 1rem; margin: 14px 0 4px; }
+  .card ul { margin: 0; padding-left: 20px; }
+  .note { color: var(--muted); font-size: 0.85rem; margin-top: 28px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Mulatu Detector</h1>
+  <p class="sub">Paste a message or link. Find out if it looks like a scam.</p>
+
+  <label for="input">Message or link</label>
+  <textarea id="input" placeholder="Example: Congratulations! You won 50,000 birr. Click http://claim-prize.xyz now."></textarea>
+
+  <div class="row">
+    <button id="checkBtn" type="button">Check now</button>
+    <button id="clearBtn" type="button">Clear</button>
+  </div>
+
+  <section id="result" aria-live="polite"></section>
+
+  <p class="note">Step 1: this page shows a demo result. The real checking is added in the next steps.</p>
+</main>
+
+<script>
+  const input = document.getElementById("input");
+  const result = document.getElementById("result");
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+
+  function showResult(data) {
+    const cls = data.level === "Dangerous" ? "danger" : data.level === "Suspicious" ? "warn" : "safe";
+    const reasons = data.reasons.map(r => "<li>" + escapeHtml(r) + "</li>").join("");
+    result.innerHTML =
+      '<div class="card ' + cls + '">' +
+        '<p class="level">' + escapeHtml(data.level) + '</p>' +
+        '<h2>Why</h2><ul>' + reasons + '</ul>' +
+        '<h2>What to do</h2><p>' + escapeHtml(data.advice) + '</p>' +
+      '</div>';
+  }
+
+  async function checkText(text) {
+    return {
+      level: "Suspicious",
+      reasons: ["Demo result only", "Real checks come in the next steps"],
+      advice: "Do not click links or share personal details until the check is connected."
+    };
+  }
+
+  document.getElementById("checkBtn").addEventListener("click", async () => {
+    const text = input.value.trim();
+    if (!text) {
+      result.innerHTML = '<div class="card warn"><p class="level">Nothing to check</p><p>Paste a message or link first.</p></div>';
+      return;
+    }
+    result.innerHTML = '<div class="card"><p>Checking...</p></div>';
+    showResult(await checkText(text));
+  });
+
+  document.getElementById("clearBtn").addEventListener("click", () => {
+    input.value = "";
+    result.innerHTML = "";
+    input.focus();
+  });
+</script>
+</body>
+</html>
